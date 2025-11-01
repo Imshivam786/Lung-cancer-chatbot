@@ -1,0 +1,145 @@
+<div class="h-[92vh] flex flex-col bg-gray-50">
+  <!-- Header -->
+  <div class="bg-white border-b border-gray-200 px-6 py-2">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Medical Report Chat</h1>
+        <p class="text-sm text-gray-600 mt-1">Case ID: {{ caseId.substring(0, 8) }}...</p>
+      </div>
+      <button 
+        routerLink="/"
+        class="btn-secondary flex items-center space-x-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span>Back to Home</span>
+      </button>
+    </div>
+  </div>
+  <div class="px-2 pt-2">
+    <app-case-metadata-accordion [caseId]="caseId"></app-case-metadata-accordion>
+  </div>
+
+  <!-- Split View Container -->
+  <div class="px-2 flex overflow-hidden">
+    <!-- Left: Chat Panel -->
+    <div class="w-1/2 border-r border-gray-200 flex flex-col bg-white">
+      <!-- Messages Area -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-4">
+        <!-- Message List -->
+        <div *ngFor="let message of messages" class="flex" [ngClass]="{'justify-end': message.type === 'user'}">
+          <div class="max-w-[80%]">
+            <!-- User Message -->
+            <div *ngIf="message.type === 'user'" class="bg-primary-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 shadow-md">
+              <p class="text-sm">{{ message.text }}</p>
+              <span class="text-xs opacity-75 mt-1 block">{{ message.timestamp | date:'short' }}</span>
+            </div>
+
+            <!-- Assistant Message -->
+            <div *ngIf="message.type === 'assistant'" class="bg-gray-100 rounded-2xl rounded-tl-sm px-4 py-3 shadow-md">
+              <!-- Loading State -->
+              <div *ngIf="message.isLoading" class="flex items-center space-x-2">
+                <div class="flex space-x-1">
+                  <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                  <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                  <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                </div>
+                <span class="text-sm text-gray-600">Analyzing document...</span>
+              </div>
+
+              <!-- Actual Response -->
+              <div *ngIf="!message.isLoading">
+                <p class="text-sm text-gray-800 whitespace-pre-wrap">{{ message.text }}</p>
+                
+                <!-- Citations -->
+                <div *ngIf="message.citations && message.citations.length > 0" class="mt-4 pt-4 border-t border-gray-200">
+                  <p class="text-xs font-semibold text-gray-600 mb-2">Sources (click to highlight on PDF):</p>
+                  <div class="space-y-2">
+                    <button
+                      *ngFor="let citation of message.citations"
+                      (click)="selectCitation(citation)"
+                      [ngClass]="{
+                        'bg-yellow-100 border-yellow-400': selectedCitation?.citation_id === citation.citation_id,
+                        'bg-white border-gray-200 hover:border-primary-400': selectedCitation?.citation_id !== citation.citation_id
+                      }"
+                      class="w-full text-left p-3 rounded-lg border-2 transition-all duration-200 hover:shadow-md">
+                      <div class="flex items-start justify-between">
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center space-x-2 mb-1">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 text-primary-700 text-xs font-bold">
+                              {{ citation.citation_id }}
+                            </span>
+                            <span class="text-xs font-medium text-gray-600">
+                              Page {{ citation.page_number }}
+                            </span>
+                            <span class="text-xs text-gray-500">
+                              {{ (citation.similarity_score * 100).toFixed(0) }}% match
+                            </span>
+                          </div>
+                          <p class="text-xs text-gray-700 line-clamp-2">{{ citation.text_snippet }}</p>
+                        </div>
+                        <svg 
+                          *ngIf="selectedCitation?.citation_id === citation.citation_id"
+                          xmlns="http://www.w3.org/2000/svg" 
+                          class="h-5 w-5 text-yellow-600 flex-shrink-0 ml-2" 
+                          fill="none" 
+                          viewBox="0 0 24 24" 
+                          stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                <span class="text-xs text-gray-500 mt-2 block">{{ message.timestamp | date:'short' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="messages.length === 0" class="text-center py-12">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          <p class="text-lg font-medium text-gray-900 mb-2">Start a conversation</p>
+          <p class="text-gray-600">Ask questions about the medical report below</p>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="border-t border-gray-200 p-4 bg-gray-50">
+        <div class="flex space-x-3">
+          <input
+            [(ngModel)]="currentQuestion"
+            (keyup.enter)="sendMessage()"
+            [disabled]="isLoading"
+            type="text"
+            placeholder="Ask a question about the report..."
+            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed">
+          
+          <button
+            (click)="sendMessage()"
+            [disabled]="!currentQuestion.trim() || isLoading"
+            class="btn-primary px-6 py-3 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed bg-primary-600 send_button">
+            <span>Send</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: PDF Viewer -->
+    <div class="w-1/2 bg-gray-100">
+      <app-custom-pdf-viewer
+        [pdfUrl]="pdfUrl"
+        [highlightPage]="highlightPage"
+        [highlightBoxes]="highlightBoxes"
+        style="height: 100%; display: flex; flex-direction: column;">
+      </app-custom-pdf-viewer>
+    </div>
+  </div>
+</div>

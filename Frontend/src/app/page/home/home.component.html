@@ -1,0 +1,84 @@
+<div class="space-y-8 relative px-4 sm-px-auto">
+  <!-- File Upload Section -->
+  <app-file-upload (uploadComplete)="onUploadComplete()" (uploadingState)="onUploadingStateChange($event)">
+  </app-file-upload>
+
+  <!-- File List Section -->
+  <app-file-list #fileList></app-file-list>
+
+  <!-- Full Page Loading Overlay -->
+  <div *ngIf="isUploading" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center"
+    style="backdrop-filter: blur(4px);">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4">
+      <div class="text-center">
+        <!-- Animated Upload Icon -->
+        <div class="mb-6">
+          <div class="relative inline-block">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-primary-600 animate-bounce" fill="none"
+              viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <div class="absolute -bottom-2 -right-2">
+              <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Text -->
+        <h3 class="text-2xl font-bold text-gray-900 mb-2">Processing Document</h3>
+        <p class="text-gray-600 mb-4">{{ uploadProgress }}</p>
+
+        <!-- Progress Steps -->
+        <div class="space-y-2 text-sm text-left">
+          <div class="flex items-center space-x-2"
+            [ngClass]="{'text-green-600': currentStep >= 1, 'text-gray-400': currentStep < 1}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" [ngClass]="{'animate-spin': currentStep === 1}"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <span [ngClass]="{'font-semibold': currentStep === 1}">Uploading PDF...</span>
+            <svg *ngIf="currentStep > 1" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600 ml-auto"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+
+          <div class="flex items-center space-x-2"
+            [ngClass]="{'text-green-600': currentStep >= 2, 'text-gray-400': currentStep < 2}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" [ngClass]="{'animate-spin': currentStep === 2}"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span [ngClass]="{'font-semibold': currentStep === 2}">Extracting text (OCR)...</span>
+            <svg *ngIf="currentStep > 2" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600 ml-auto"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+
+          <div class="flex items-center space-x-2"
+            [ngClass]="{'text-green-600': currentStep >= 3, 'text-gray-400': currentStep < 3}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" [ngClass]="{'animate-spin': currentStep === 3}"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            <span [ngClass]="{'font-semibold': currentStep === 3}">Generating embeddings...</span>
+            <svg *ngIf="currentStep > 3" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600 ml-auto"
+              fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Info Text -->
+        <p class="text-xs text-gray-500 mt-6">
+          This may take up to 30 seconds depending on document size
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

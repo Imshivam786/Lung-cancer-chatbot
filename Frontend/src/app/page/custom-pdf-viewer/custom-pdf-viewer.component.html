@@ -1,0 +1,66 @@
+<div class="pdf-viewer-container">
+  <!-- Toolbar -->
+  <div class="pdf-toolbar">
+    <div class="toolbar-left">
+      <button (click)="onPagePrev()" [disabled]="currentPage === 1" class="btn btn-nav">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+      <button (click)="onPageNext()" [disabled]="currentPage === totalPages" class="btn btn-nav">
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="toolbar-center">
+      <span class="page-info">
+        Page <input type="number" [(ngModel)]="currentPage" min="1" [max]="totalPages" class="page-input">
+        / {{ totalPages }}
+      </span>
+    </div>
+
+    <div class="toolbar-right">
+      <button (click)="onZoomMinus($event)" [disabled]="currentZoom <= 0.5" class="btn btn-zoom">
+        <i class="fas fa-minus"></i>
+      </button>
+      <span class="zoom-level">{{ (currentZoom * 100).toFixed(0) }}%</span>
+      <button (click)="onZoomPlus($event)" class="btn btn-zoom">
+        <i class="fas fa-plus"></i>
+      </button>
+      <button (click)="resetZoom()" class="btn btn-zoom" title="Fit to Width">
+        <i class="fas fa-expand"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- PDF Viewer Container -->
+  <div class="pdf-content">
+    <!-- Loading Spinner -->
+    <div *ngIf="showPdfLoader" class="pdf-loader">
+      <i class="fa fa-spinner fa-spin"></i>
+      <p>Loading PDF...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="pdfLoadError" class="pdf-error">
+      <p class="text-danger">Unable to load the document</p>
+    </div>
+
+    <!-- PDF Viewer with SVG Overlay -->
+    <div class="pdf-viewer-wrapper">
+      <pdf-viewer #pdfViewer [src]="pdfUrl" [page]="currentPage" [zoom]="currentZoom" [show-all]="false"
+        [render-text]="false" [original-size]="false" (page-rendered)="pageRendered($event)"
+        (after-load-complete)="afterLoadComplete($event)" (error)="onPdfError($event)"
+        style="width: 100%; display: block;">
+      </pdf-viewer>
+
+
+      <!-- SVG Highlight Overlay -->
+      <svg *ngIf="ratioBBoxes.length > 0 && currentPage === highlightPage" #svgBox class="svg-overlay"
+        [attr.width]="currentSvg.width" [attr.height]="currentSvg.height">
+
+        <rect *ngFor="let box of ratioBBoxes" [attr.width]="box.width * currentSvg.width"
+          [attr.height]="box.height * currentSvg.height" [attr.x]="box.left * currentSvg.width"
+          [attr.y]="box.top * currentSvg.height" class="highlight-rect" />
+      </svg>
+    </div>
+  </div>
+</div>
